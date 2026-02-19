@@ -14,6 +14,7 @@ import {
 import { cn, getCurrencySymbol } from "@/lib/utils";
 import { WishlistItem } from "@/types";
 import { ImageWithFallback } from "./image-with-fallback";
+import type { GridConfig } from "@/hooks/use-grid-config";
 
 interface ProductCardProps {
   item: WishlistItem;
@@ -21,6 +22,7 @@ interface ProductCardProps {
   onDelete?: (id: string) => void;
   onEdit?: (item: WishlistItem) => void;
   onTap?: (item: WishlistItem) => void;
+  gridConfig?: GridConfig;
 }
 
 interface MenuPosition {
@@ -34,7 +36,12 @@ export function ProductCard({
   onDelete,
   onEdit,
   onTap,
+  gridConfig,
 }: ProductCardProps) {
+  const radius = gridConfig?.borderRadius ?? 16;
+  const hoverScale = gridConfig?.hoverScale ?? 1.02;
+  const cardMargin = gridConfig?.marginBottom ?? 16;
+  const overlayOpacity = gridConfig?.overlayOpacity ?? 0.7;
   const [isHovered, setIsHovered] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPos, setMenuPos] = useState<MenuPosition>({ top: 0, left: 0 });
@@ -114,7 +121,8 @@ export function ProductCard({
 
   return (
     <div
-      className="group relative break-inside-avoid mb-4"
+      className="group relative break-inside-avoid"
+      style={{ marginBottom: `${cardMargin}px` }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => {
         setIsHovered(false);
@@ -122,11 +130,12 @@ export function ProductCard({
       }}
       onClick={handleCardClick}
     >
-      <div className="relative overflow-hidden rounded-2xl bg-muted">
+      <div className="relative overflow-hidden bg-muted" style={{ borderRadius: `${radius}px` }}>
         <ImageWithFallback
           src={item.image_url}
           alt={item.name}
-          className="w-full block transition-transform duration-500 group-hover:scale-[1.02]"
+          className="w-full block transition-transform duration-500"
+          style={{ transform: isHovered ? `scale(${hoverScale})` : "scale(1)" }}
           fallbackClassName="aspect-square w-full"
         />
 
@@ -152,10 +161,13 @@ export function ProductCard({
         {/* Hover overlay */}
         <div
           className={cn(
-            "absolute inset-0 rounded-2xl transition-opacity duration-200",
-            "bg-gradient-to-t from-black/70 via-black/20 to-transparent",
+            "absolute inset-0 transition-opacity duration-200",
             isHovered ? "opacity-100" : "opacity-0 pointer-events-none"
           )}
+          style={{
+            borderRadius: `${radius}px`,
+            background: `linear-gradient(to top, rgba(0,0,0,${overlayOpacity}), rgba(0,0,0,0.2) 50%, transparent)`,
+          }}
         >
           <div className="absolute top-0 left-0 right-0 p-3">
             <h3 className="font-semibold text-white text-sm leading-tight truncate drop-shadow-sm">

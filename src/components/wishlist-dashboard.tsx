@@ -11,6 +11,8 @@ import { PurchasedView } from "@/components/purchased-view";
 import { SettingsView } from "@/components/settings-view";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { ItemDetailSheet } from "@/components/item-detail-sheet";
+import { GridTuner } from "@/components/grid-tuner";
+import { useGridConfig } from "@/hooks/use-grid-config";
 import {
   markPurchased,
   deleteItem,
@@ -35,6 +37,7 @@ export function WishlistDashboard({
   const [editingItem, setEditingItem] = useState<WishlistItem | null>(null);
   const [detailItem, setDetailItem] = useState<WishlistItem | null>(null);
   const [selectedFilterTags, setSelectedFilterTags] = useState<string[]>([]);
+  const { config: gridConfig, update: updateGrid, save: saveGrid, reset: resetGrid } = useGridConfig();
 
   const activeItems = items.filter((item) => !item.is_purchased);
   const purchasedItems = items.filter((item) => item.is_purchased);
@@ -298,17 +301,36 @@ export function WishlistDashboard({
                 </div>
               )
             ) : (
-              <div className="max-w-[1800px] mx-auto columns-2 sm:columns-3 md:columns-4 lg:columns-5 xl:columns-6 gap-4">
-                {filteredItems.map((item) => (
-                  <ProductCard
-                    key={item.id}
-                    item={item}
-                    onMarkPurchased={handleMarkPurchased}
-                    onDelete={handleDelete}
-                    onEdit={handleEdit}
-                    onTap={setDetailItem}
-                  />
-                ))}
+              <div
+                className="mx-auto"
+                style={{
+                  maxWidth: `${gridConfig.maxWidth}px`,
+                  columnCount: gridConfig.columns,
+                  columnGap: `${gridConfig.gap}px`,
+                }}
+              >
+                <style>{`
+                  @media (min-width: 640px) { .wantry-grid { column-count: ${gridConfig.columnsSm} !important; } }
+                  @media (min-width: 768px) { .wantry-grid { column-count: ${gridConfig.columnsMd} !important; } }
+                  @media (min-width: 1024px) { .wantry-grid { column-count: ${gridConfig.columnsLg} !important; } }
+                  @media (min-width: 1280px) { .wantry-grid { column-count: ${gridConfig.columnsXl} !important; } }
+                `}</style>
+                <div className="wantry-grid" style={{
+                  columnCount: gridConfig.columns,
+                  columnGap: `${gridConfig.gap}px`,
+                }}>
+                  {filteredItems.map((item) => (
+                    <ProductCard
+                      key={item.id}
+                      item={item}
+                      onMarkPurchased={handleMarkPurchased}
+                      onDelete={handleDelete}
+                      onEdit={handleEdit}
+                      onTap={setDetailItem}
+                      gridConfig={gridConfig}
+                    />
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -353,6 +375,16 @@ export function WishlistDashboard({
           />
         )}
       </BottomSheet>
+
+      {/* DialKit grid tuner — dev only */}
+      {process.env.NODE_ENV === "development" && (
+        <GridTuner
+          config={gridConfig}
+          onUpdate={updateGrid}
+          onSave={saveGrid}
+          onReset={resetGrid}
+        />
+      )}
     </div>
   );
 }

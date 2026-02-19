@@ -9,6 +9,7 @@ interface ImageWithFallbackProps {
   alt: string;
   className?: string;
   fallbackClassName?: string;
+  style?: React.CSSProperties;
 }
 
 export function ImageWithFallback({
@@ -16,6 +17,7 @@ export function ImageWithFallback({
   alt,
   className,
   fallbackClassName,
+  style,
 }: ImageWithFallbackProps) {
   const [hasError, setHasError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -45,6 +47,7 @@ export function ImageWithFallback({
         src={src}
         alt={alt}
         className={cn(className, isLoading && "hidden")}
+        style={style}
         loading="lazy"
         onLoad={() => setIsLoading(false)}
         onError={() => {

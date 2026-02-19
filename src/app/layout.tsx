@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sora } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
+import { DialRootWrapper } from "@/components/dial-root-wrapper";
 import "./globals.css";
 
 const sora = Sora({
@@ -35,6 +36,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
+          <DialRootWrapper />
         </ThemeProvider>
       </body>
     </html>
